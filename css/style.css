@@ -2,7 +2,7 @@
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--cream);color:var(--dark);font:15px/1.65 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,h4{font-family:"Noto Serif TC",serif;font-weight:700;margin:0 0 .4em;line-height:1.3}
-h2.sec{font-size:20px;margin:26px 0 10px;letter-spacing:.06em}h2.sec:before{content:"";display:inline-block;width:18px;height:2px;background:var(--brown);vertical-align:middle;margin-right:10px}
+h2.sec{font-size:20px;margin:26px 0 10px;letter-spacing:.06em}
 h3{font-size:16px}h4.cat{font-size:13px;color:var(--brown);margin:14px 0 4px;letter-spacing:.08em}
 a{color:inherit}p{margin:.4em 0}.muted{color:#8f7d6d}.small{font-size:13px}.warn{color:var(--warn)}.ok{color:var(--ok)}.neg{color:var(--warn);font-weight:700}.center{text-align:center;align-items:center}.right{text-align:right}.pad{padding:14px 0}.pad0{padding:8px 0 0}.grow{flex:1;min-width:0}.tbc{color:var(--warn)}
 .top{position:sticky;top:0;z-index:20;background:rgba(251,246,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
