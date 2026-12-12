@@ -235,6 +235,7 @@ const SHOPS = [
   { id: "lelabo-shimokita", n: "Le Labo 下北澤", area: "下北澤", days: [5], kind: "香水・美妝", hl: "紐約香水品牌；報導提到下北澤有門市", hours: "待確認", closed: "待確認", acc: "下北澤（地址待確認）", note: "", q: "ル ラボ 下北沢" },
 
   { id: "omotesando-hills", n: "表參道之丘", area: "表參道", days: [4, 5], kind: "百貨・商場", hl: "已排在 12/24；聖誕點燈大道就在旁邊", hours: "待確認", closed: "待確認", acc: "表參道", note: "點燈時間與期間待確認", q: "表参道ヒルズ" },
+  { id: "allm", n: "ALLM omotesando", area: "表參道", days: [4], kind: "香水・美妝", hl: "LOA 髮油（LOA THE OIL）", hours: "待確認", closed: "待確認", acc: "表參道", note: "沒有排進行程；要去的話先電話（03-3405-9872）確認有貨", q: "ALLM omotesando" },
   { id: "oriental-bazaar", n: "Oriental Bazaar", area: "表參道", days: [4, 5], kind: "伴手禮", hl: "日式雜貨與傳統伴手禮專賣店", hours: "待確認", closed: "待確認", acc: "表參道", note: "", q: "オリエンタルバザー 表参道" },
   { id: "lelabo-aoyama", n: "Le Labo 青山", area: "表參道", days: [4, 5], kind: "香水・美妝", hl: "可現場調香（Fresh Blending）、在標籤印上自己的訊息（最多23字）", hours: "11:00–20:00（開幕報導資料）", closed: "年中無休（開幕報導資料）", acc: "港區南青山5-5-24；表參道站步行約2分", note: "電話 03-6419-7167；營業資訊為報導資料，出發前請查官方", q: "ル ラボ 青山" },
   { id: "omokado", n: "東急プラザ 表參道原宿（Omokado）", area: "表參道", days: [4, 5], kind: "百貨・商場", hl: "表參道與明治通交叉口的商場", hours: "待確認", closed: "待確認", acc: "表參道・原宿", note: "", q: "東急プラザ表参道原宿" },
