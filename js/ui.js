@@ -301,9 +301,9 @@ function vMall() {
     <div class="food-top">${photoSlot("m-" + r.id, "shop", r.n)}<div><h3>${esc(r.n)}</h3><p class="muted">${esc(r.kind)}${r.days.length ? "・DAY " + r.days.join("、") : ""}</p><p><b>特色</b>　${esc(r.hl)}</p></div></div>
     <dl><dt>營業時間</dt><dd class="${/待確認/.test(r.hours) ? "tbc" : ""}">${esc(r.hours)}</dd><dt>公休日</dt><dd class="${/待確認/.test(r.closed) ? "tbc" : ""}">${esc(r.closed)}</dd><dt>位置・交通</dt><dd>${esc(r.acc)}</dd></dl>
     ${r.visited ? `<p class="bkbox">✅ <b>已逛過</b></p>` : ""}${r.note ? `<p class="nt">${esc(r.note)}</p>` : ""}
-    <div class="row gap wrap"><a class="btn small" target="_blank" rel="noopener" href="${mapUrl(r.q || r.n)}">Google Maps</a>${r.days.length ? `<a class="btn small ghost" href="#/day/${r.days[0]}">看行程</a>` : ""}<button type="button" class="btn small ${r.visited ? "okb" : "ghost"}" data-act="shopVisit" data-id="${esc(r.id)}">${r.visited ? "✅ 已逛過" : "☐ 標示已逛"}</button><button type="button" class="btn small ghost" data-act="shopEdit" data-id="${esc(r.id)}">✎ 編輯</button></div></article>`;
+    <div class="row gap wrap"><a class="btn small" target="_blank" rel="noopener" href="${mapUrl(r.q || r.n)}">Google Maps</a>${r.days.length ? `<a class="btn small ghost" href="#/day/${r.days[0]}">看行程</a>` : ""}<button type="button" class="btn small ${r.visited ? "okb" : "ghost"}" data-act="mallVisit" data-id="${esc(r.id)}">${r.visited ? "✅ 已逛過" : "☐ 標示已逛"}</button><button type="button" class="btn small ghost" data-act="mallEdit" data-id="${esc(r.id)}">✎ 編輯</button></div></article>`;
   return `<h2 class="sec">逛街清單</h2><p class="muted">${esc(SHOP_NOTE)}你和姊姊解鎖後可以編輯每間店、標示已逛，也能新增店家。</p>
-  <div class="row between center wrap gap"><span class="muted small">已逛 ${all.filter(r => r.visited).length}／共 ${all.length} 間</span>${ed ? '<button class="btn small" data-act="shopAdd">＋ 新增店家</button>' : ""}</div>
+  <div class="row between center wrap gap"><span class="muted small">已逛 ${all.filter(r => r.visited).length}／共 ${all.length} 間</span>${ed ? '<button class="btn small" data-act="mallAdd">＋ 新增店家</button>' : ""}</div>
   <div class="pills">${DAYS.map(d => `<button class="pill ${mallFilter === "d" + d.no ? "on" : ""}" data-act="mallf" data-v="d${d.no}">DAY ${d.no}</button>`).join("")}</div>
   <div class="pills">${areas.map(a => `<button class="pill ${mallFilter === a ? "on" : ""}" data-act="mallf" data-v="${esc(a)}">${a === "all" ? "全部" : esc(a)}</button>`).join("")}</div>
   ${groups.map(g => `<h3 class="sec2">${esc(g)}</h3><div class="foodgrid">${list.filter(r => r.area === g).map(card).join("")}</div>`).join("") || '<p class="muted">沒有符合的店家</p>'}`;
@@ -584,12 +584,12 @@ const A = {
   fxRefresh() { if (!FX.live) FX.src = "init"; toast("正在抓取今日匯率…"); fxLoad(); },
   rateReset() { if (!editGate()) return; Store.del("meta", "rate"); toast("已改用今日即時匯率"); },
   mallf(el) { mallFilter = mallFilter === el.dataset.v ? "all" : el.dataset.v; render(); },
-  shopVisit(el) { if (!editGate()) return; const id = el.dataset.id, r = shopList().find(x => x.id === id); if (!r) return; const cur = Store.col("mall")[id] || {}; Store.set("mall", id, { ...cur, visited: !r.visited }); },
-  shopAdd() {
+  mallVisit(el) { if (!editGate()) return; const id = el.dataset.id, r = shopList().find(x => x.id === id); if (!r) return; const cur = Store.col("mall")[id] || {}; Store.set("mall", id, { ...cur, visited: !r.visited }); },
+  mallAdd() {
     if (!editGate()) return;
     openModal("新增店家", shopForm({ hours: "待確認", closed: "待確認" }), o => { const v = shopSave(o); if (!v.n) { toast("請填店名"); return false; } Store.set("mall", "c" + uid(), v); toast("已新增"); });
   },
-  shopEdit(el) {
+  mallEdit(el) {
     if (!editGate()) return; const id = el.dataset.id, r = shopList().find(x => x.id === id); if (!r) return;
     openModal("編輯店家", shopForm({ ...r, days: r.days.join(",") }), o => {
       const v = shopSave(o); if (!v.n) { toast("請填店名"); return false; }
@@ -700,7 +700,7 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("edit");
   if (q) { if (q === CFG.editCode) LS.set("tokyo.editor", q); history.replaceState(null, "", location.pathname + location.hash); }
   await Store.init(); render(); fxLoad();
-  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1212-C"; }
+  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1212-D"; }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 window.addEventListener("DOMContentLoaded", boot);
