@@ -220,7 +220,7 @@ function vDay(arg) {
   }).join("");
   return `<div class="dtabs">${tabs}</div>
   <section class="card dayhead"><div class="dn">DAY ${d.no}</div><h2>${esc(d.title)}</h2><p class="dd">2026.${d.date.slice(5).replace("-", ".")}（${d.dow}）・${esc(d.area)}</p><p>${esc(d.intro)}</p>
-    ${d.flag ? `<p class="flagbox">⚠ 待你確認：${esc(d.flag)}</p>` : ""}
+    ${!d.flag ? "" : Store.col("meta")["flagok_d" + d.no] === d.flag ? (ed ? `<p><button type="button" class="btn small ghost" data-act="flagShow" data-d="${d.no}">⚠ 顯示已確認的提醒</button></p>` : "") : `<div class="flagbox">⚠ 待你確認：${esc(d.flag)}${ed ? `<div style="margin-top:8px"><button type="button" class="btn small" data-act="flagOk" data-d="${d.no}">✓ 已確認，隱藏</button></div>` : ""}</div>`}
     <div class="row gap wrap"><a class="btn" target="_blank" rel="noopener" href="${dirUrl(HOTEL.q, HOTEL.q, wps, routeMode)}">整天路線（Google Maps）</a><a class="btn ghost" target="_blank" rel="noopener" href="${mapUrl(HOTEL.q)}">住宿位置</a></div></section>
   <section class="card mapcard"><div class="mapt"><b>地圖預覽：</b><span id="mapname">${esc(sel.n)}</span></div>
     <iframe id="mapframe" title="地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(sel.q)}&output=embed&hl=zh-TW"></iframe>
@@ -582,6 +582,8 @@ const A = {
   settle(el) { if (!editGate()) return; const f = el.dataset.from, t = el.dataset.to, a = +el.dataset.amt; if (confirm(f + " 已經還給 " + t + " NT$ " + fmt(a) + " 了嗎？")) { Store.set("settles", uid(), { d: todayISO(), t: Date.now(), from: f, to: t, amt: a }); toast("已記錄還款"); } },
   delSettle(el) { if (!editGate()) return; if (confirm("刪除這筆還款紀錄？")) Store.del("settles", el.dataset.id); },
   fxRefresh() { if (!FX.live) FX.src = "init"; toast("正在抓取今日匯率…"); fxLoad(); },
+  flagOk(el) { if (!editGate()) return; const d = DAYS[el.dataset.d - 1]; Store.set("meta", "flagok_d" + d.no, d.flag); render(); },
+  flagShow(el) { if (!editGate()) return; Store.del("meta", "flagok_d" + el.dataset.d); render(); },
   rateReset() { if (!editGate()) return; Store.del("meta", "rate"); toast("已改用今日即時匯率"); },
   mallf(el) { mallFilter = mallFilter === el.dataset.v ? "all" : el.dataset.v; render(); },
   mallVisit(el) { if (!editGate()) return; const id = el.dataset.id, r = shopList().find(x => x.id === id); if (!r) return; const cur = Store.col("mall")[id] || {}; Store.set("mall", id, { ...cur, visited: !r.visited }); },
@@ -700,7 +702,7 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("edit");
   if (q) { if (q === CFG.editCode) LS.set("tokyo.editor", q); history.replaceState(null, "", location.pathname + location.hash); }
   await Store.init(); render(); fxLoad();
-  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1212-D"; }
+  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1212-E"; }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 window.addEventListener("DOMContentLoaded", boot);
