@@ -73,12 +73,12 @@ function editGate() {
 
 /* ---------- 路由 ---------- */
 const ROUTES = [
-  ["home", "首頁"], ["day", "每日行程"], ["food", "美食"], ["budget", "記帳"], ["pay", "支付優惠"], ["shop", "購物清單"], ["todo", "待辦・行李"], ["weather", "天氣"], ["check", "注意事項"]
+  ["home", "首頁"], ["day", "每日行程"], ["food", "美食"], ["mall", "逛街"], ["budget", "記帳"], ["pay", "支付優惠"], ["shop", "購物清單"], ["todo", "待辦・行李"], ["weather", "天氣"], ["check", "注意事項"]
 ];
 function route() { const h = (location.hash || "#/home").replace(/^#\/?/, "").split("/"); return { name: h[0] || "home", arg: h[1] }; }
 function render() {
   const r = route(); const v = $("#view");
-  const fn = { home: vHome, day: vDay, food: vFood, budget: vBudget, pay: vPay, shop: vShop, todo: vTodo, weather: vWeather, check: vCheck }[r.name] || vHome;
+  const fn = { home: vHome, day: vDay, food: vFood, mall: vMall, budget: vBudget, pay: vPay, shop: vShop, todo: vTodo, weather: vWeather, check: vCheck }[r.name] || vHome;
   v.innerHTML = fn(r.arg);
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.r === r.name));
   const lk = $("#lockbtn"); lk.textContent = Store.canEdit() ? "✏️ 編輯中" : "🔒 唯讀";
@@ -150,14 +150,34 @@ function dayItems(no) {
 const hasPlan = no => Object.keys(Store.col("plan")).some(k => k.startsWith("d" + no + "_"));
 function ensurePlan(no) { if (hasPlan(no)) return; DAYS[no - 1].items.forEach((it, i) => { const { id, ...v } = { ...it, o: i }; Store.set("plan", "d" + no + "_b" + i, clean(v)); }); }
 const clean = o => { const r = {}; Object.entries(o).forEach(([k, v]) => { if (v !== undefined && v !== "") r[k] = v; }); return r; };
-function planForm(it = {}) {
+/* ---------- 行程時間：解析與順延 ----------
+   時間欄可以是「09:40–10:55」「14:15」「約21:30」。改時間或插入新行程時，後面的行程會自動跟著移動。 */
+const T_RE = /(\d{1,2}):(\d{2})(?:\s*[–\-~～—]\s*(\d{1,2}):(\d{2}))?/;
+const padN = n => String(n).padStart(2, "0"), mmT = n => padN(Math.floor(n / 60)) + ":" + padN(n % 60);
+function parseT(t) { t = String(t || ""); const m = T_RE.exec(t); if (!m) return null; return { pre: t.slice(0, m.index), post: t.slice(m.index + m[0].length), s: +m[1] * 60 + +m[2], e: m[3] != null ? +m[3] * 60 + +m[4] : null }; }
+const tEnd = p => p.e != null ? p.e : p.s;
+function shiftT(t, d) {
+  const p = parseT(t); if (!p || !d) return t; const c = x => Math.max(0, Math.min(23 * 60 + 59, x));
+  return p.pre + mmT(c(p.s + d)) + (p.e != null ? "–" + mmT(c(p.e + d)) : "") + p.post;
+}
+function sugT(list, afterId) {            // 新增行程時，預設從上一項結束時間開始、停留 60 分
+  const i = afterId ? list.findIndex(x => x.id === afterId) : -1, p = i >= 0 ? parseT(list[i].t) : (list[0] ? parseT(list[0].t) : null);
+  const s = p ? (i >= 0 ? tEnd(p) : p.s) : 9 * 60; return mmT(s) + "–" + mmT(Math.min(s + 60, 23 * 60 + 59));
+}
+function shiftLater(no, items, delta) {   // 把 items 這幾項的時間移動 delta 分鐘，回傳實際移動的項數
+  let n = 0; items.forEach(x => { const t2 = shiftT(x.t, delta); if (t2 !== x.t) { const { id, ...v } = x; Store.set("plan", "d" + no + "_" + id, { ...v, t: t2 }); n++; } }); return n;
+}
+const dmin = d => (d > 0 ? "+" : "−") + Math.abs(d) + " 分";
+function planForm(it = {}, mode = "edit") {
   return `<div class="row gap"><label class="grow">時間<input class="in" name="t" value="${esc(it.t || "")}" placeholder="例：14:15 或 14:15–15:00" required></label><label>類型<select class="in" name="k">${[["spot", "景點"], ["meal", "餐廳"], ["shop", "購物"], ["move", "移動"], ["hotel", "住宿"]].map(x => `<option value="${x[0]}" ${it.k === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></label></div>
   <label>名稱<input class="in" name="n" value="${esc(it.n || "")}" required></label>
   <div class="row gap"><label class="grow">停留<input class="in" name="st" value="${esc(it.st || "")}" placeholder="例：40分"></label><label class="grow">通勤<input class="in" name="mv" value="${esc(it.mv || "")}" placeholder="例：步行5分"></label></div>
   <label>備註<textarea class="in" name="nt" rows="2">${esc(it.nt || "")}</textarea></label>
   <label>地址<input class="in" name="a" value="${esc(it.a || "")}"></label>
   <label>Google Maps 搜尋字（沒填就用名稱）<input class="in" name="q" value="${esc(it.q || "")}"></label>
-  <label class="row gap center"><input type="checkbox" name="flex" value="1" ${it.flex ? "checked" : ""}> 彈性項目（可刪）</label>`;
+  <label class="row gap center"><input type="checkbox" name="flex" value="1" ${it.flex ? "checked" : ""}> 彈性項目（可刪）</label>
+  <label class="row gap center"><input type="checkbox" name="follow" value="1" checked> 後面的行程時間自動順延</label>
+  <p class="muted small" style="margin:0">${mode === "add" ? "新增的行程如果和後面的行程時間重疊，後面的會自動往後移；中間本來就有空檔的話，不會移動。" : "改了結束時間，後面的行程會跟著移動同樣的分鐘數（延後或提前）。不想動後面的，把這個勾拿掉。"}</p>`;
 }
 const planVal = (o, base = {}) => clean({ ...base, t: o.t, n: o.n, k: o.k, st: o.st, mv: o.mv, nt: o.nt, a: o.a, q: o.q || o.n, flex: o.flex ? true : undefined });
 function vDay(arg) {
@@ -244,6 +264,39 @@ function vFood() {
     ${r.note ? `<p class="nt">${esc(r.note)}</p>` : ""}
     <div class="row gap wrap"><a class="btn small" target="_blank" rel="noopener" href="${mapUrl(r.q || r.n)}">Google Maps</a>${r.days.length ? `<a class="btn small ghost" href="#/day/${r.days[0]}">看行程</a>` : ""}<button type="button" class="btn small ${r.booked ? "okb" : "ghost"}" data-act="restBook" data-id="${esc(r.id)}">${r.booked ? "✅ 已訂位・修改" : "☐ 標示已訂位"}</button><button type="button" class="btn small ghost" data-act="restEdit" data-id="${esc(r.id)}">✎ 編輯</button></div></article>`).join("") || '<p class="muted">沒有符合的餐廳</p>'}</div>
   <p class="flagbox">${esc(FOOD_TODO)}</p>`;
+}
+
+/* ---------- 逛街清單（模仿美食頁；可編輯、可標示已逛、可新增店家；存在共用資料 mall） ---------- */
+let mallFilter = "all";
+function shopList() {
+  const ov = Store.col("mall"), fix = r => {
+    const days = Array.isArray(r.days) ? r.days : Object.values(r.days || {});
+    return { n: "", area: "", kind: "", hl: "", hours: "待確認", closed: "待確認", acc: "", note: "", q: r.n || "", ...r, days: days.map(Number).filter(x => x > 0) };
+  };
+  const base = SHOPS.map(r => fix({ ...r, ...(ov[r.id] || {}), custom: false }));
+  const extra = Object.entries(ov).filter(([id]) => !SHOPS.some(r => r.id === id)).map(([id, v]) => fix({ id, ...v, custom: true }));
+  return [...base, ...extra];
+}
+function shopForm(r = {}) {
+  const f = (k, lb, ph = "") => `<label>${lb}<input class="in" name="${k}" value="${esc(r[k] || "")}" placeholder="${ph}"></label>`;
+  return f("n", "店名") + f("area", "地區", "例：澀谷") + f("days", "逛的是哪幾天（DAY 編號，用逗號分開）", "例：4,5") + f("kind", "類別", "例：百貨・商場、藥妝、香水・美妝") + f("hl", "特色／必買") + f("hours", "營業時間") + f("closed", "公休日") + f("acc", "位置・交通") + f("q", "Google Maps 搜尋字", "例：渋谷ヒカリエ") + `<label>備註<textarea name="note" rows="2">${esc(r.note || "")}</textarea></label>`;
+}
+const shopSave = o => ({ n: (o.n || "").trim(), area: (o.area || "").trim(), days: String(o.days || "").split(/[,，、\s]+/).map(Number).filter(x => x >= 1 && x <= DAYS.length), kind: o.kind || "", hl: o.hl || "", hours: o.hours || "", closed: o.closed || "", acc: o.acc || "", q: (o.q || o.n || "").trim(), note: o.note || "" });
+function vMall() {
+  const all = shopList(), ed = Store.canEdit();
+  const areas = ["all", ...new Set(all.map(r => r.area).filter(Boolean))];
+  const list = all.filter(r => mallFilter === "all" || r.area === mallFilter || (/^d\d$/.test(mallFilter) && r.days.includes(+mallFilter.slice(1))));
+  const groups = [...new Set(list.map(r => r.area))];
+  const card = r => `<article class="card food ${r.visited ? "booked" : ""}">
+    <div class="food-top">${photoSlot("m-" + r.id, "shop", r.n)}<div><h3>${esc(r.n)}</h3><p class="muted">${esc(r.kind)}${r.days.length ? "・DAY " + r.days.join("、") : ""}</p><p><b>特色</b>　${esc(r.hl)}</p></div></div>
+    <dl><dt>營業時間</dt><dd class="${/待確認/.test(r.hours) ? "tbc" : ""}">${esc(r.hours)}</dd><dt>公休日</dt><dd class="${/待確認/.test(r.closed) ? "tbc" : ""}">${esc(r.closed)}</dd><dt>位置・交通</dt><dd>${esc(r.acc)}</dd></dl>
+    ${r.visited ? `<p class="bkbox">✅ <b>已逛過</b></p>` : ""}${r.note ? `<p class="nt">${esc(r.note)}</p>` : ""}
+    <div class="row gap wrap"><a class="btn small" target="_blank" rel="noopener" href="${mapUrl(r.q || r.n)}">Google Maps</a>${r.days.length ? `<a class="btn small ghost" href="#/day/${r.days[0]}">看行程</a>` : ""}<button type="button" class="btn small ${r.visited ? "okb" : "ghost"}" data-act="shopVisit" data-id="${esc(r.id)}">${r.visited ? "✅ 已逛過" : "☐ 標示已逛"}</button><button type="button" class="btn small ghost" data-act="shopEdit" data-id="${esc(r.id)}">✎ 編輯</button></div></article>`;
+  return `<h2 class="sec">逛街清單</h2><p class="muted">${esc(SHOP_NOTE)}你和姊姊解鎖後可以編輯每間店、標示已逛，也能新增店家。</p>
+  <div class="row between center wrap gap"><span class="muted small">已逛 ${all.filter(r => r.visited).length}／共 ${all.length} 間</span>${ed ? '<button class="btn small" data-act="shopAdd">＋ 新增店家</button>' : ""}</div>
+  <div class="pills">${DAYS.map(d => `<button class="pill ${mallFilter === "d" + d.no ? "on" : ""}" data-act="mallf" data-v="d${d.no}">DAY ${d.no}</button>`).join("")}</div>
+  <div class="pills">${areas.map(a => `<button class="pill ${mallFilter === a ? "on" : ""}" data-act="mallf" data-v="${esc(a)}">${a === "all" ? "全部" : esc(a)}</button>`).join("")}</div>
+  ${groups.map(g => `<h3 class="sec2">${esc(g)}</h3><div class="foodgrid">${list.filter(r => r.area === g).map(card).join("")}</div>`).join("") || '<p class="muted">沒有符合的店家</p>'}`;
 }
 
 /* ---------- 預算 ---------- */
@@ -455,17 +508,29 @@ const A = {
   closeModal: closeModal,
   planEdit(el) {
     if (!editGate()) return; const no = +el.dataset.d, it = dayItems(no).find(x => x.id === el.dataset.id); if (!it) return;
-    openModal("編輯行程項目", planForm(it), o => { ensurePlan(no); const id = it.id; const { id: _i, ...base } = it; Store.set("plan", "d" + no + "_" + id, planVal(o, { o: it.o })); toast("已更新"); });
+    openModal("編輯行程項目", planForm(it, "edit"), o => {
+      ensurePlan(no); const id = it.id, cur = dayItems(no);
+      const po = parseT(it.t), pn = parseT(o.t), delta = o.follow && po && pn ? tEnd(pn) - tEnd(po) : 0;
+      Store.set("plan", "d" + no + "_" + id, planVal(o, { o: it.o }));
+      const n = delta ? shiftLater(no, cur.filter(x => x.o > it.o), delta) : 0;
+      toast(n ? "已更新，後面 " + n + " 項行程時間 " + dmin(delta) : "已更新");
+    });
     const f = $("#modal form"), b = document.createElement("button"); b.type = "button"; b.className = "btn ghost danger"; b.textContent = "刪除此項目";
     b.onclick = () => { if (confirm("刪除「" + it.n + "」？")) { ensurePlan(no); Store.del("plan", "d" + no + "_" + it.id); closeModal(); } };
     f.insertBefore(b, f.lastElementChild);
   },
   planAdd(el) {
-    if (!editGate()) return; const no = +el.dataset.d, list = dayItems(no);
-    openModal("新增行程項目", `<label>插在哪一項之後<select class="in" name="after"><option value="">放在最前面</option>${list.map((x, i) => `<option value="${x.id}" ${i === list.length - 1 ? "selected" : ""}>${esc(x.t)} ${esc(x.n)}</option>`).join("")}</select></label>` + planForm(), o => {
+    if (!editGate()) return; const no = +el.dataset.d, list = dayItems(no), lastId = list.length ? list[list.length - 1].id : "";
+    openModal("新增行程項目", `<label>插在哪一項之後<select class="in" name="after" data-act="addAfter" data-d="${no}"><option value="">放在最前面</option>${list.map((x, i) => `<option value="${x.id}" ${i === list.length - 1 ? "selected" : ""}>${esc(x.t)} ${esc(x.n)}</option>`).join("")}</select></label>` + planForm({ t: sugT(list, lastId) }, "add"), o => {
       ensurePlan(no); const cur = dayItems(no); const ai = o.after ? cur.findIndex(x => x.id === o.after) : -1;
       const prev = ai >= 0 ? cur[ai].o : (cur[0] ? cur[0].o - 1 : 0), next = ai + 1 < cur.length ? cur[ai + 1].o : prev + 2;
-      Store.set("plan", "d" + no + "_n" + uid(), planVal(o, { o: ai + 1 < cur.length || ai < 0 ? (prev + next) / 2 : prev + 1 })); toast("已新增");
+      Store.set("plan", "d" + no + "_n" + uid(), planVal(o, { o: ai + 1 < cur.length || ai < 0 ? (prev + next) / 2 : prev + 1 }));
+      let n = 0, delta = 0; const pn = parseT(o.t);
+      if (o.follow && pn) {
+        const later = cur.slice(ai + 1), first = later.map(x => parseT(x.t)).find(Boolean);
+        if (first) { delta = tEnd(pn) - first.s; if (delta > 0) n = shiftLater(no, later, delta); }
+      }
+      toast(n ? "已新增，後面 " + n + " 項行程時間 " + dmin(delta) : "已新增");
     });
   },
   planUp(el) { planMove(+el.dataset.d, el.dataset.id, -1); },
@@ -483,6 +548,22 @@ const A = {
   delSettle(el) { if (!editGate()) return; if (confirm("刪除這筆還款紀錄？")) Store.del("settles", el.dataset.id); },
   fxRefresh() { if (!FX.live) FX.src = "init"; toast("正在抓取今日匯率…"); fxLoad(); },
   rateReset() { if (!editGate()) return; Store.del("meta", "rate"); toast("已改用今日即時匯率"); },
+  mallf(el) { mallFilter = mallFilter === el.dataset.v ? "all" : el.dataset.v; render(); },
+  shopVisit(el) { if (!editGate()) return; const id = el.dataset.id, r = shopList().find(x => x.id === id); if (!r) return; const cur = Store.col("mall")[id] || {}; Store.set("mall", id, { ...cur, visited: !r.visited }); },
+  shopAdd() {
+    if (!editGate()) return;
+    openModal("新增店家", shopForm({ hours: "待確認", closed: "待確認" }), o => { const v = shopSave(o); if (!v.n) { toast("請填店名"); return false; } Store.set("mall", "c" + uid(), v); toast("已新增"); });
+  },
+  shopEdit(el) {
+    if (!editGate()) return; const id = el.dataset.id, r = shopList().find(x => x.id === id); if (!r) return;
+    openModal("編輯店家", shopForm({ ...r, days: r.days.join(",") }), o => {
+      const v = shopSave(o); if (!v.n) { toast("請填店名"); return false; }
+      const cur = Store.col("mall")[id] || {}; Store.set("mall", id, { ...cur, ...v }); toast("已更新");
+    });
+    const f = $("#modal form"), last = f.lastElementChild, mk = (txt, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost danger"; b.textContent = txt; b.onclick = fn; f.insertBefore(b, last); };
+    if (r.custom) mk("刪除這間店", () => { if (confirm("刪除「" + r.n + "」？")) { Store.del("mall", id); closeModal(); } });
+    else if (Store.col("mall")[id]) mk("還原成預設內容", () => { if (confirm("把「" + r.n + "」的內容還原成預設？（已逛標示會保留）")) { const c = Store.col("mall")[id]; c.visited ? Store.set("mall", id, { visited: true }) : Store.del("mall", id); closeModal(); } });
+  },
   whoPick(el) { whoView = el.dataset.v; LS.set("tokyo.who", whoView); render(); },
   restEdit(el) {
     if (!editGate()) return; const id = el.dataset.id, r = restList().find(x => x.id === id); if (!r) return;
@@ -551,6 +632,11 @@ function lockClick() {
 
 
 window.AX = Object.assign(window.AX || {}, {
+  addAfterChange(t) {
+    const f = t.closest("form"), inp = f && f.querySelector('input[name="t"]'); if (!inp) return;
+    const old = inp.dataset.sug === undefined ? inp.defaultValue : inp.dataset.sug;
+    if (inp.value === old) { const v = sugT(dayItems(+t.dataset.d), t.value); inp.value = v; inp.dataset.sug = v; }
+  },
   ckTickChange(t) { if (!editGate()) { t.checked = !t.checked; return; } const id = t.dataset.id, cur = Store.col("checks")[id] || {}; Store.set("checks", id, { ...cur, done: t.checked }); }
 });
 
@@ -579,7 +665,7 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("edit");
   if (q) { if (q === CFG.editCode) LS.set("tokyo.editor", q); history.replaceState(null, "", location.pathname + location.hash); }
   await Store.init(); render(); fxLoad();
-  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1210-D"; }
+  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1212-A"; }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 window.addEventListener("DOMContentLoaded", boot);
