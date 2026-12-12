@@ -20,8 +20,8 @@ const TRIP = {
   people: ["媽媽", "姊姊", "妹妹"],
   city: "東京・台東區（鶯谷）",
   transport: "JR 山手線／地鐵／包車（12/22）／Skyliner",
-  flightsOut: "TR866　桃園 06:50 → 成田 T1 10:55",
-  flightsBack: "成田 T1 19:45 起飛 → 桃園 23:00 抵達（TR875，航班與時間請對照機票）"
+  flightsOut: "TR866　桃園 T1 06:50 → 成田 T1 10:55",
+  flightsBack: "TR875　成田 T1 19:45 起飛 → 桃園 T1 23:00"
 };
 
 const DAYS = [
@@ -90,19 +90,23 @@ const DAYS = [
 },
 /* ---------------------------------- DAY 4 ---------------------------------- */
 {
-  no: 4, date: "2026-12-23", dow: "三", title: "原宿 → 貓街 → 表參道午餐 → 澀谷",
+  no: 4, date: "2026-12-23", dow: "三", title: "原宿 → 貓街 → 表參道 → 澀谷",
   area: "原宿・表參道・澀谷",
-  intro: "上午原宿（@cosme、明治神宮），接著逛原宿貓街，中午到表參道吃入鹿拉麵，下午到澀谷逛街。表參道這天只吃午餐，12/24 會再回來逛。",
-  flag: "原宿貓街之後的各段時間，是我依你給的順序估的，請對照你的想法調整（解鎖後可直接在網站上改）。入鹿拉麵查不到可靠資料，店名、地址、營業時間都待確認。",
+  intro: "上午原宿（@cosme、明治神宮），接著逛原宿貓街，中午在表參道吃入鹿拉麵，下午買 LOA 髮油、做頭皮 SPA（head CONCIERGE 神宮前店），傍晚到澀谷逛 3COINS、無印良品。表參道這天只吃午餐和辦事，12/24 會再回來逛街。",
+  flag: "各段時間是我依你給的順序估的，請對照調整（解鎖後在網站上改時間，後面的行程會自動順延）。入鹿拉麵、ALLM omotesando、head CONCIERGE 神宮前店、3COINS、無印良品的位置與營業時間都還待確認；head CONCIERGE 是預約制，要先預約。",
   items: [
     { t: "09:00–09:35", n: "JR 山手線 鶯谷 → 原宿", st: "—", mv: "約35分", nt: "避開尖峰可晚15分", q: "原宿駅", k: "move" },
     { t: "09:40–10:55", n: "10:00 分開：媽媽、姊姊逛明治神宮一小段；妹妹逛 @cosme TOKYO", st: "75分", mv: "步行", nt: "09:40–10:00 先一起買咖啡；神宮只走原宿口到本殿（單程約10分），碎石路長；10:55 在原宿站表參道口會合；@cosme 開店時間待確認，沒開就先在附近咖啡廳等", q: "@cosme TOKYO 原宿", k: "spot" },
     { t: "11:00–12:15", n: "原宿貓街（キャットストリート）", st: "75分", mv: "步行", nt: "小店與咖啡廳多；各店營業時間待確認", q: "キャットストリート 原宿", k: "spot" },
     { t: "12:20–13:20", n: "午餐：入鹿拉麵 表參道", st: "60分", mv: "步行", nt: "店名、地址、營業時間、是否要訂位，目前都查不到可靠資料，待確認", q: "入鹿 ラーメン 表参道", k: "meal", rid: "iruka", flagNew: true },
-    { t: "13:30–14:00", n: "前往澀谷", st: "—", mv: "表參道搭銀座線約15分", nt: "也可步行（預估約20–25分）", q: "渋谷駅", k: "move" },
-    { t: "14:00–17:30", n: "澀谷逛街", st: "約3.5小時", mv: "步行", nt: "原本的澀谷清單可從中挑：Freak's Store 澀谷店、澀谷 LOFT、3COINS、Hikarie（agete、白鳳堂）、PARCO 5F sanrio house（暫採預約制，要逛要先預約）。要逛哪些由你們決定；各店營業時間待確認", q: "渋谷ヒカリエ", k: "shop" },
-    { t: "17:30–18:45", n: "晚餐：澀谷附近自由吃", st: "75分", mv: "步行", nt: "尚未選店；聖誕前夕人多，可先查幾間備案", q: "渋谷 レストラン", k: "meal" },
-    { t: "18:45–19:30", n: "回飯店", st: "—", mv: "JR 山手線 澀谷→鶯谷約30分（預估）", nt: "", q: HOTEL.q, a: HOTEL.addr, k: "hotel" }
+    { t: "13:25–14:10", n: "LOA 髮油（ALLM omotesando）", st: "45分", mv: "步行", nt: "先電話（03-3405-9872）確認有賣 LOA THE OIL、想買的香味有貨；營業時間待確認", q: "ALLM omotesando", k: "shop", flagNew: true },
+    { t: "14:15–15:45", n: "head CONCIERGE 神宮前店（頭皮 SPA）", st: "90分", mv: "步行", nt: "預約制，建議先預約；神宮前店剛開幕，地址與營業時間待確認。其他分店有 60／90／120 分鐘課程，約 ¥10,780～21,780（代官山店資料，神宮前店可能不同），且不接電話預約、不收現金。誰要做、做幾分鐘請先決定", q: "ヘッドコンシェルジュ 神宮前店", k: "spot", flagNew: true },
+    { t: "15:45–16:15", n: "前往澀谷", st: "—", mv: "步行或搭車，約20–25分（預估）", nt: "", q: "渋谷駅", k: "move" },
+    { t: "16:15–16:45", n: "3COINS", st: "30分", mv: "步行", nt: "澀谷的分店位置與營業時間待確認", q: "3COINS 渋谷", k: "shop", flagNew: true },
+    { t: "16:45–17:30", n: "無印良品", st: "45分", mv: "步行", nt: "澀谷附近的分店位置與營業時間待確認", q: "無印良品 渋谷", k: "shop", flagNew: true },
+    { t: "17:30–18:30", n: "澀谷其他逛街", st: "60分", mv: "步行", nt: "可從這些挑：Hikarie（agete、白鳳堂）、Freak's Store 澀谷店、澀谷 LOFT、PARCO 5F sanrio house（暫採預約制，要逛要先預約）；各店營業時間待確認", q: "渋谷ヒカリエ", k: "shop" },
+    { t: "18:30–19:45", n: "晚餐：澀谷附近自由吃", st: "75分", mv: "步行", nt: "尚未選店；聖誕前夕人多，可先查幾間備案", q: "渋谷 レストラン", k: "meal" },
+    { t: "19:45–20:30", n: "回飯店", st: "—", mv: "JR 山手線 澀谷→鶯谷約30分（預估）", nt: "", q: HOTEL.q, a: HOTEL.addr, k: "hotel" }
   ],
   backup: "備案（若想出城）：日光（07:00 出發，東武特急約1小時50分，東照宮 9:00–16:00，15:30 最後入場，大人 ¥1,600，14:57 特急けごん38號回淺草）或鎌倉（08:00 出發，鶴岡八幡宮、小町通、長谷寺或高德院、鎌倉高校前，16:15 返程）。日光階梯多又冷，體力負擔最大，鎌倉單程約80–90分。選這兩個的話，原宿與澀谷要另外找時段。",
   notes: ["日光與鎌倉不宜同一天；出城也不宜排在趕機日。"]
@@ -194,11 +198,67 @@ const CONFLICTS = [
   { id: "c-osdrug", s: "高", t: "OS Drug 只收現金且不能退稅", d: "12/25 退稅要在成田機台刷護照；OS Drug 不能退稅的話，該筆消費不會進退稅流程。要不要為了它犧牲谷中銀座時間，請你決定。" },
   { id: "c-1224move", s: "中", t: "12/24 下北澤與表參道來回", d: "10:00 出發到下北澤、13:30 到表參道、15:35 回下北澤、17:45 再到表參道，共四趟電車（每趟約25分）。時間是我估的，請確認，也可以先刪下午的 reload ＆ BONUS TRACK。" },
   { id: "c-light", s: "中", t: "表參道聖誕點燈時間與期間", d: "表參道之丘與聖誕點燈大道的點燈時間、期間查不到可靠資料，出發前請看官方。若點燈較晚，晚餐可往後延。" },
-  { id: "c-1223shibuya", s: "中", t: "12/23 澀谷要逛哪些、晚餐吃什麼", d: "你只寫「澀谷」，我先把原本的清單（Freak's Store、LOFT、3COINS、Hikarie、sanrio house）放在備註裡，晚餐也還沒選店。sanrio house 要逛的話要先預約。" },
+  { id: "c-headspa", s: "高", t: "head CONCIERGE 神宮前店要先預約", d: "預約制，其他分店不接電話預約、不收現金，神宮前店的地址、營業時間、課程價格目前查不到。請先決定誰要做、做幾分鐘（其他分店有 60／90／120 分鐘），再用官方管道預約 12/23 14:15 左右。" },
+  { id: "c-loa", s: "中", t: "LOA 髮油：ALLM omotesando 有沒有貨", d: "請先電話（03-3405-9872）確認有賣 LOA THE OIL、想買的香味有貨，以及營業時間。" },
+  { id: "c-1223shibuya", s: "中", t: "12/23 澀谷：3COINS、無印良品的分店位置", d: "3COINS 和無印良品已排進澀谷，但我沒有確認是哪一間分店、營業時間幾點，請決定後在行程裡改地址。Hikarie、Freak's、LOFT、sanrio house 只放在「澀谷其他逛街」備註，晚餐也還沒選店。" },
   { id: "c-tax", s: "中", t: "機場又買東西要不要再刷一次", d: "文件寫「機場又買東西要回頭再刷一次」，來源是單一部落格，機場禁區內免稅店的實際規定可能不同。出發前請查官方說明。" },
   { id: "c-flight", s: "中", t: "回程航班資訊不一致", d: "文件只寫「19:45 起飛、23:00 抵桃園」，待辦寫 TR875 23:00 抵達。請對照機票確認班號與起飛時間。" },
   { id: "c-hours", s: "低", t: "大部分營業時間待確認", d: "標「待確認」的店家，網站不會編造；聖誕與年末營業時間常變動，出發前請看官方。" }
 ];
+
+/* ---------------- 逛街清單（模仿美食頁；只列知名店家，營業時間與位置沒有逐一查證，查不到的一律「待確認」） ---------------- */
+const SHOPS = [
+  { id: "ginzasix", n: "GINZA SIX", area: "銀座", days: [1], kind: "百貨・商場", hl: "銀座最大的複合商場，品牌多", hours: "待確認", closed: "待確認", acc: "銀座", note: "也有 Le Labo 門市（見下方 Le Labo 銀座）", q: "GINZA SIX" },
+  { id: "mitsukoshi-ginza", n: "銀座三越", area: "銀座", days: [1], kind: "百貨・商場", hl: "老字號百貨；支付優惠頁有三越的回饋規則", hours: "待確認", closed: "待確認", acc: "銀座", note: "", q: "銀座三越" },
+  { id: "matsuya-ginza", n: "松屋銀座", area: "銀座", days: [1], kind: "百貨・商場", hl: "銀座老牌百貨", hours: "待確認", closed: "待確認", acc: "銀座", note: "", q: "松屋銀座" },
+  { id: "itoya", n: "伊東屋 銀座本店", area: "銀座", days: [1], kind: "文具・書店", hl: "文具專門店，筆記本、筆、紙類齊全", hours: "待確認", closed: "待確認", acc: "銀座", note: "", q: "伊東屋 銀座本店" },
+  { id: "uniqlo-ginza", n: "UNIQLO 銀座", area: "銀座", days: [1], kind: "服飾", hl: "大型旗艦店", hours: "待確認", closed: "待確認", acc: "銀座", note: "", q: "UNIQLO 銀座" },
+  { id: "muji-ginza", n: "無印良品 銀座", area: "銀座", days: [1], kind: "生活雜貨", hl: "旗艦店，商品線最齊全", hours: "待確認", closed: "待確認", acc: "銀座", note: "", q: "無印良品 銀座" },
+  { id: "lelabo-ginza", n: "Le Labo GINZA SIX", area: "銀座", days: [1], kind: "香水・美妝", hl: "紐約香水品牌；可在標籤印上自己的名字或訊息", hours: "待確認", closed: "待確認", acc: "GINZA SIX 內（樓層待確認）", note: "報導提到 Le Labo 有 GINZA SIX 店，實際營業狀況請查官方", q: "ル ラボ ギンザシックス" },
+
+  { id: "isetan-shinjuku", n: "伊勢丹新宿店", area: "新宿", days: [2], kind: "百貨・商場", hl: "新宿代表百貨，美妝與伴手禮區強", hours: "待確認", closed: "待確認", acc: "新宿", note: "", q: "伊勢丹新宿店" },
+  { id: "lumine2", n: "LUMINE 2（新宿）", area: "新宿", days: [2], kind: "百貨・商場", hl: "待辦裡提到 sanrio house 整理券在這裡", hours: "待確認", closed: "待確認", acc: "新宿站", note: "整理券抽選時間與地點請查官方", q: "新宿ルミネ2" },
+  { id: "kinokuniya", n: "紀伊國屋書店 新宿本店", area: "新宿", days: [2], kind: "文具・書店", hl: "大型書店，有雜誌與文具", hours: "待確認", closed: "待確認", acc: "新宿", note: "", q: "紀伊國屋書店 新宿本店" },
+  { id: "biccamera-shinjuku", n: "BIC CAMERA 新宿", area: "新宿", days: [2], kind: "電器・藥妝", hl: "電器與藥妝一起逛；支付優惠頁有回饋規則", hours: "待確認", closed: "待確認", acc: "新宿（哪一間分店待確認）", note: "", q: "ビックカメラ 新宿" },
+  { id: "donki-shinjuku", n: "唐吉訶德 新宿", area: "新宿", days: [2], kind: "雜貨・藥妝", hl: "伴手禮、零食、藥妝一次買齊", hours: "待確認", closed: "待確認", acc: "新宿（哪一間分店待確認）", note: "", q: "ドン・キホーテ 新宿" },
+  { id: "lelabo-newoman", n: "Le Labo 新宿 NEWoMan", area: "新宿", days: [2], kind: "香水・美妝", hl: "紐約香水品牌", hours: "待確認", closed: "待確認", acc: "新宿 NEWoMan 1F（新宿4-1-6）", note: "地址為報導資料，營業時間待確認", q: "ル ラボ 新宿ニュウマン" },
+
+  { id: "ameyoko", n: "阿美橫丁", area: "上野・御徒町", days: [6], kind: "特色街區", hl: "上野高架下的商店街，食品、藥妝、雜貨都有", hours: "待確認", closed: "待確認", acc: "上野站、御徒町站之間", note: "", q: "アメヤ横丁" },
+  { id: "osdrug-ueno", n: "OS Drug 上野店", area: "上野・御徒町", days: [6], kind: "藥妝", hl: "已排在 12/25 行程；只收現金、不能退稅（見注意事項）", hours: "待確認", closed: "待確認", acc: "上野", note: "", q: "OS Drug 上野" },
+  { id: "takeya", n: "多慶屋", area: "上野・御徒町", days: [6], kind: "雜貨・藥妝", hl: "御徒町的大型折扣店", hours: "待確認", closed: "待確認", acc: "御徒町", note: "", q: "多慶屋 御徒町" },
+  { id: "futaba", n: "二木の菓子", area: "上野・御徒町", days: [6], kind: "零食", hl: "阿美橫丁的零食批發店，伴手禮便宜", hours: "待確認", closed: "待確認", acc: "上野 阿美橫丁一帶", note: "", q: "二木の菓子 上野" },
+
+  { id: "shimokita-vintage", n: "下北澤古著街", area: "下北澤", days: [5], kind: "特色街區", hl: "古著店密集，也有雜貨與咖啡廳", hours: "待確認", closed: "待確認", acc: "下北澤站周邊", note: "多數店家中午才開", q: "下北沢 古着" },
+  { id: "reload", n: "reload", area: "下北澤", days: [5], kind: "特色街區", hl: "已排在 12/24 行程；小田急線高架下的新型商業空間", hours: "待確認", closed: "待確認", acc: "小田急線高架下一帶", note: "", q: "reload 下北沢" },
+  { id: "bonustrack", n: "BONUS TRACK", area: "下北澤", days: [5], kind: "特色街區", hl: "已排在 12/24 行程；文青小店與咖啡廳", hours: "待確認", closed: "待確認", acc: "小田急線高架下一帶", note: "", q: "BONUS TRACK 下北沢" },
+  { id: "villagevanguard", n: "Village Vanguard 下北澤店", area: "下北澤", days: [5], kind: "雜貨", hl: "怪咖雜貨、書籍、周邊", hours: "待確認", closed: "待確認", acc: "下北澤", note: "", q: "ヴィレッジヴァンガード 下北沢" },
+  { id: "lelabo-shimokita", n: "Le Labo 下北澤", area: "下北澤", days: [5], kind: "香水・美妝", hl: "紐約香水品牌；報導提到下北澤有門市", hours: "待確認", closed: "待確認", acc: "下北澤（地址待確認）", note: "", q: "ル ラボ 下北沢" },
+
+  { id: "omotesando-hills", n: "表參道之丘", area: "表參道", days: [4, 5], kind: "百貨・商場", hl: "已排在 12/24；聖誕點燈大道就在旁邊", hours: "待確認", closed: "待確認", acc: "表參道", note: "點燈時間與期間待確認", q: "表参道ヒルズ" },
+  { id: "allm", n: "ALLM omotesando", area: "表參道", days: [4], kind: "香水・美妝", hl: "已排在 12/23；LOA 髮油（LOA THE OIL）", hours: "待確認", closed: "待確認", acc: "表參道", note: "先電話（03-3405-9872）確認有貨", q: "ALLM omotesando" },
+  { id: "oriental-bazaar", n: "Oriental Bazaar", area: "表參道", days: [4, 5], kind: "伴手禮", hl: "日式雜貨與傳統伴手禮專賣店", hours: "待確認", closed: "待確認", acc: "表參道", note: "", q: "オリエンタルバザー 表参道" },
+  { id: "lelabo-aoyama", n: "Le Labo 青山", area: "表參道", days: [4, 5], kind: "香水・美妝", hl: "可現場調香（Fresh Blending）、在標籤印上自己的訊息（最多23字）", hours: "11:00–20:00（開幕報導資料）", closed: "年中無休（開幕報導資料）", acc: "港區南青山5-5-24；表參道站步行約2分", note: "電話 03-6419-7167；營業資訊為報導資料，出發前請查官方", q: "ル ラボ 青山" },
+  { id: "omokado", n: "東急プラザ 表參道原宿（Omokado）", area: "表參道", days: [4, 5], kind: "百貨・商場", hl: "表參道與明治通交叉口的商場", hours: "待確認", closed: "待確認", acc: "表參道・原宿", note: "", q: "東急プラザ表参道原宿" },
+
+  { id: "cosme-tokyo", n: "@cosme TOKYO", area: "原宿", days: [4], kind: "香水・美妝", hl: "已排在 12/23；日本最大的美妝集合店", hours: "10:00 或 11:00 開（待確認）", closed: "待確認", acc: "原宿", note: "", q: "@cosme TOKYO 原宿" },
+  { id: "takeshita", n: "竹下通", area: "原宿", days: [4], kind: "特色街區", hl: "年輕人潮流、可麗餅與小物", hours: "待確認", closed: "待確認", acc: "原宿站旁", note: "假日人很多", q: "竹下通り" },
+  { id: "catstreet", n: "原宿貓街", area: "原宿", days: [4], kind: "特色街區", hl: "已排在 12/23；原宿通往澀谷的小店街", hours: "待確認", closed: "待確認", acc: "原宿～澀谷之間", note: "", q: "キャットストリート 原宿" },
+  { id: "kiddyland", n: "KIDDY LAND 原宿", area: "原宿", days: [4], kind: "雜貨", hl: "角色周邊專賣店（三麗鷗、吉卜力等）", hours: "待確認", closed: "待確認", acc: "原宿", note: "", q: "キデイランド 原宿" },
+  { id: "harakado", n: "東急プラザ原宿「ハラカド」", area: "原宿", days: [4], kind: "百貨・商場", hl: "原宿新型商場", hours: "待確認", closed: "待確認", acc: "原宿", note: "", q: "東急プラザ原宿 ハラカド" },
+  { id: "laforet", n: "LAFORET 原宿", area: "原宿", days: [4], kind: "百貨・商場", hl: "年輕系服飾與快閃店", hours: "待確認", closed: "待確認", acc: "原宿", note: "", q: "ラフォーレ原宿" },
+  { id: "lelabo-harajuku", n: "Le Labo 原宿", area: "原宿", days: [4], kind: "香水・美妝", hl: "在東急プラザ表參道原宿後面的巷子；可現場調香、印上自己的訊息", hours: "11:00–20:00（開幕報導資料）", closed: "年中無休（開幕報導資料）", acc: "渋谷區神宮前4-32-8", note: "營業資訊為報導資料，出發前請查官方", q: "ル ラボ 原宿" },
+  { id: "headconcierge", n: "head CONCIERGE 神宮前店", area: "原宿", days: [4], kind: "頭皮 SPA", hl: "已排在 12/23；頭皮 SPA 加物販的新店", hours: "待確認", closed: "待確認", acc: "神宮前（地址待確認）", note: "預約制；其他分店不接電話預約、不收現金。要先預約", q: "ヘッドコンシェルジュ 神宮前店" },
+
+  { id: "hikarie", n: "渋谷 Hikarie", area: "澀谷", days: [4], kind: "百貨・商場", hl: "澀谷站直結；agete、白鳳堂", hours: "待確認", closed: "待確認", acc: "澀谷站", note: "", q: "渋谷ヒカリエ" },
+  { id: "parco", n: "SHIBUYA PARCO", area: "澀谷", days: [4], kind: "百貨・商場", hl: "5F 有 sanrio house（暫採預約制）", hours: "待確認", closed: "待確認", acc: "澀谷", note: "要逛 sanrio house 要先預約", q: "渋谷PARCO" },
+  { id: "loft-shibuya", n: "澀谷 LOFT", area: "澀谷", days: [4], kind: "雜貨・文具", hl: "生活雜貨與文具", hours: "待確認", closed: "待確認", acc: "澀谷", note: "", q: "渋谷ロフト" },
+  { id: "freaks", n: "Freak's Store 澀谷店", area: "澀谷", days: [4], kind: "服飾", hl: "日系休閒服飾", hours: "待確認", closed: "待確認", acc: "澀谷", note: "", q: "FREAK'S STORE 渋谷" },
+  { id: "donki-mega", n: "MEGA 唐吉訶德 澀谷本店", area: "澀谷", days: [4], kind: "雜貨・藥妝", hl: "伴手禮、零食、藥妝", hours: "待確認", closed: "待確認", acc: "澀谷", note: "", q: "MEGAドン・キホーテ 渋谷本店" },
+  { id: "shibuya109", n: "SHIBUYA109", area: "澀谷", days: [4], kind: "服飾", hl: "年輕女生潮流服飾", hours: "待確認", closed: "待確認", acc: "澀谷", note: "", q: "SHIBUYA109" },
+  { id: "3coins", n: "3COINS", area: "澀谷", days: [4], kind: "雜貨", hl: "已排在 12/23；平價生活小物", hours: "待確認", closed: "待確認", acc: "澀谷（哪一間分店待確認）", note: "", q: "3COINS 渋谷" },
+  { id: "muji-shibuya", n: "無印良品", area: "澀谷", days: [4], kind: "生活雜貨", hl: "已排在 12/23；文具、收納、食品", hours: "待確認", closed: "待確認", acc: "澀谷附近（哪一間分店待確認）", note: "", q: "無印良品 渋谷" }
+];
+const SHOP_NOTE = "只列知名店家，營業時間與位置沒有逐一查證，查不到的一律寫「待確認」。標示「報導資料」的是我查到的開幕資訊，出發前請再看官方。聖誕年末營業時間常變動。";
 
 /* ---------------- 待辦與行李清單（種子資料） ---------------- */
 const TODO_SEED = [
@@ -210,6 +270,7 @@ const TODO_SEED = [
   "12/12（六）台灣時間 08:00：搶訂銀座八五（12/20 午餐）",
   "查新宿 LUMINE2 sanrio house 整理券的抽選時間與地點",
   "確認入鹿拉麵 表參道店的地址、營業時間與要不要訂位（12/23 午餐）",
+  "預約 head CONCIERGE 神宮前店 12/23 14:15（先決定誰要做、幾分鐘）",
   "確認 12/21 妙義神社社務所開放時間與酒餡北齋營業時間、午市、訂位",
   "12/17 前後看 12/24 天氣預報，決定要不要改成哈利波特影城",
   "若想當雨天備案：先查哈利波特影城 12/24 票況與取消規定",
