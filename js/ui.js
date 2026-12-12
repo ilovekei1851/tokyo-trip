@@ -169,6 +169,14 @@ function sugT(list, afterId) {            // 新增行程時，預設從上一�
 function shiftLater(no, items, delta) {   // 把 items 這幾項的時間移動 delta 分鐘，回傳實際移動的項數
   let n = 0; items.forEach(x => { const t2 = shiftT(x.t, delta); if (t2 !== x.t) { const { id, ...v } = x; Store.set("plan", "d" + no + "_" + id, { ...v, t: t2 }); n++; } }); return n;
 }
+function sortedByTime(list) {            // 依開始時間排序（沒有時間的項目跟著前一項），同時間維持原本順序
+  let last = -1; const k = list.map((x, i) => { const p = parseT(x.t); if (p) last = p.s; return { x, i, k: last }; });
+  return k.sort((a, b) => a.k - b.k || a.i - b.i).map(z => z.x);
+}
+function sortDay(no) {                   // 順序不對就重新排；回傳是否有調整
+  const cur = dayItems(no), srt = sortedByTime(cur); if (srt.every((x, i) => x.id === cur[i].id)) return false;
+  srt.forEach((x, i) => { if (x.o !== i) { const { id, ...v } = x; Store.set("plan", "d" + no + "_" + id, { ...v, o: i }); } }); return true;
+}
 const dmin = d => (d > 0 ? "+" : "−") + Math.abs(d) + " 分";
 function planForm(it = {}, mode = "edit") {
   return `<div class="row gap"><label class="grow">時間<input class="in" name="t" value="${esc(it.t || "")}" placeholder="例：14:15 或 14:15–15:00" required></label><label>類型<select class="in" name="k">${[["spot", "景點"], ["meal", "餐廳"], ["shop", "購物"], ["move", "移動"], ["hotel", "住宿"]].map(x => `<option value="${x[0]}" ${it.k === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></label></div>
@@ -218,7 +226,7 @@ function vDay(arg) {
     <iframe id="mapframe" title="地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(sel.q)}&output=embed&hl=zh-TW"></iframe>
     <p class="muted small">預覽需要網路；若空白請改按「Google Maps」。</p></section>
   <ol class="timeline">${tl}</ol>
-  ${ed ? `<div class="row gap wrap pad0"><button class="btn" data-act="planAdd" data-d="${no}">＋ 新增行程項目</button><button class="btn ghost" data-act="planFix" data-d="${no}">⏱ 排開重疊的時間</button>${hasPlan(no) ? `<button class="btn ghost small" data-act="planReset" data-d="${no}">還原成原始行程</button>` : ""}</div><p class="muted small">行程修改會即時同步給所有人${Store.fb ? "" : "（尚未啟用 Firebase，目前只存在這台裝置）"}。</p>` : ""}
+  ${ed ? `<div class="row gap wrap pad0"><button class="btn" data-act="planAdd" data-d="${no}">＋ 新增行程項目</button><button class="btn ghost" data-act="planFix" data-d="${no}">⏱ 整理時間（排序＋排開重疊）</button>${hasPlan(no) ? `<button class="btn ghost small" data-act="planReset" data-d="${no}">還原成原始行程</button>` : ""}</div><p class="muted small">行程修改會即時同步給所有人${Store.fb ? "" : "（尚未啟用 Firebase，目前只存在這台裝置）"}。</p>` : ""}
   ${d.transport ? `<section class="card"><h3>交通</h3><p>${esc(d.transport)}</p></section>` : ""}
   ${d.luggage ? `<section class="card"><h3>日暮里站行李寄放</h3><ul class="bul">${d.luggage.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
   ${d.extras ? `<section class="card"><h3>彈性景點</h3>${d.extras.map(e => `<p><b>${esc(e[0])}</b>　${esc(e[1])}・${esc(e[2])}<br><span class="muted">${esc(e[3])}</span></p>`).join("")}</section>` : ""}
@@ -503,7 +511,15 @@ function vCheck() {
 function planMove(no, id, dir) {
   if (!editGate()) return; ensurePlan(no); const l = dayItems(no), i = l.findIndex(x => x.id === id), j = i + dir; if (j < 0 || j >= l.length) return;
   const a = l[i], b = l[j]; const strip = ({ id, ...v }) => v;
-  Store.set("plan", "d" + no + "_" + a.id, { ...strip(a), o: b.o }); Store.set("plan", "d" + no + "_" + b.id, { ...strip(b), o: a.o });
+  let ta = a.t, tb = b.t;
+  const up = dir < 0 ? b : a, dn = dir < 0 ? a : b, pu = parseT(up.t), pd = parseT(dn.t);   // 交換前在上面／下面的項目
+  if (pu && pd) {                       // 交換位置，時間也重排：原本在下面的移到上面，從上面那項的開始時間算起，兩項原本的空檔保留
+    const du = tEnd(pu) - pu.s, dd = tEnd(pd) - pd.s, gap = Math.max(0, pd.s - tEnd(pu));
+    const mk = (p, s0, dur) => p.pre + mmT(s0) + (p.e != null ? "–" + mmT(s0 + dur) : "") + p.post;
+    const tDn = mk(pd, pu.s, dd), tUp = mk(pu, pu.s + dd + gap, du);
+    if (dir < 0) { ta = tDn; tb = tUp; } else { ta = tUp; tb = tDn; }
+  }
+  Store.set("plan", "d" + no + "_" + a.id, { ...strip(a), o: b.o, t: ta }); Store.set("plan", "d" + no + "_" + b.id, { ...strip(b), o: a.o, t: tb });
 }
 /* ---------- 事件 ---------- */
 const A = {
@@ -519,8 +535,8 @@ const A = {
         if (fs && fs.s + delta < tEnd(pn)) delta = tEnd(pn) - fs.s;
       }
       Store.set("plan", "d" + no + "_" + id, planVal(o, { o: it.o }));
-      const n = delta ? shiftLater(no, later, delta) : 0;
-      toast(n ? "已更新，後面 " + n + " 項行程時間 " + dmin(delta) : "已更新");
+      const n = delta ? shiftLater(no, later, delta) : 0, re = sortDay(no);
+      toast((n ? "已更新，後面 " + n + " 項行程時間 " + dmin(delta) : "已更新") + (re ? "，並依時間重新排序" : ""));
     });
     const f = $("#modal form"), b = document.createElement("button"); b.type = "button"; b.className = "btn ghost danger"; b.textContent = "刪除此項目";
     b.onclick = () => { if (confirm("刪除「" + it.n + "」？")) { ensurePlan(no); Store.del("plan", "d" + no + "_" + it.id); closeModal(); } };
@@ -537,19 +553,20 @@ const A = {
         const later = cur.slice(ai + 1), first = later.map(x => parseT(x.t)).find(Boolean);
         if (first) { delta = tEnd(pn) - first.s; if (delta > 0) n = shiftLater(no, later, delta); }
       }
-      toast(n ? "已新增，後面 " + n + " 項行程時間 " + dmin(delta) : "已新增");
+      const re = sortDay(no);
+      toast((n ? "已新增，後面 " + n + " 項行程時間 " + dmin(delta) : "已新增") + (re ? "，並依時間重新排序" : ""));
     });
   },
   planFix(el) {
     if (!editGate()) return; const no = +el.dataset.d; ensurePlan(no);
-    const list = dayItems(no).map(x => ({ ...x })); let end = null;
+    const re = sortDay(no), list = dayItems(no).map(x => ({ ...x })); let end = null;
     for (let i = 0; i < list.length; i++) {
       let p = parseT(list[i].t); if (!p) continue;
       if (end != null && p.s < end) { const d = end - p.s; for (let j = i; j < list.length; j++) { const t2 = shiftT(list[j].t, d); if (t2 !== list[j].t) { list[j].t = t2; list[j].__c = 1; } } p = parseT(list[i].t); }
       end = tEnd(p);
     }
     const ch = list.filter(x => x.__c); ch.forEach(x => { const { id, __c, ...v } = x; Store.set("plan", "d" + no + "_" + id, v); });
-    toast(ch.length ? "已排開重疊的時間，調整了 " + ch.length + " 項" : "目前沒有重疊的時間");
+    toast(re || ch.length ? "已整理：" + (re ? "依時間重新排序" : "") + (re && ch.length ? "、" : "") + (ch.length ? "排開重疊（調整 " + ch.length + " 項）" : "") : "時間順序和重疊都沒有問題");
   },
   planUp(el) { planMove(+el.dataset.d, el.dataset.id, -1); },
   planDown(el) { planMove(+el.dataset.d, el.dataset.id, 1); },
@@ -683,7 +700,7 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("edit");
   if (q) { if (q === CFG.editCode) LS.set("tokyo.editor", q); history.replaceState(null, "", location.pathname + location.hash); }
   await Store.init(); render(); fxLoad();
-  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1212-B"; }
+  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1212-C"; }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 window.addEventListener("DOMContentLoaded", boot);
