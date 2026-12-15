@@ -449,7 +449,7 @@ function vTodo() {
   function item(t) { return `<label class="chk ${t.done ? "done" : ""}"><input type="checkbox" data-act="tick" data-id="${t.id}" ${t.done ? "checked" : ""} ${dis}><span>${esc(t.text)}</span>${ed ? `<button type="button" class="icobtn" data-act="delTodo" data-id="${t.id}" aria-label="刪除">×</button>` : ""}</label>`; }
   return `<h2 class="sec">待辦・行李</h2>
   <div class="pills"><button class="pill ${todoTab === "todo" ? "on" : ""}" data-act="todoTab" data-v="todo">出發前待辦</button><button class="pill ${todoTab === "pack" ? "on" : ""}" data-act="todoTab" data-v="pack">行李清單</button></div>
-  <section class="card"><div class="row between"><b>${done} / ${list.length} 完成</b><span class="muted small">${ed ? "即時同步給你和姊姊" : "唯讀模式"}</span></div><div class="bar"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div></section>
+  <section class="card"><div class="row between"><b>${done} / ${list.length} 完成</b><span class="muted small">${ed ? (todoTab === "pack" ? "只存在這台裝置，不同步" : "即時同步給你和姊姊") : "唯讀模式"}</span></div><div class="bar"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div></section>
   <section class="card">${body}</section>
   ${ed ? `<form class="card row gap" data-act="addTodo">${todoTab === "pack" ? `<select class="in sm" name="cat" aria-label="分類" style="max-width:140px">${[...new Set([...pack.map(p => p.cat), "其他"])].map(c => `<option value="${esc(c)}" ${c === "其他" ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">＋ 新增分類…</option></select>` : ""}<input class="in grow" name="text" placeholder="新增項目…" required><button class="btn">新增</button></form>` : ""}`;
 }
@@ -704,7 +704,7 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("edit");
   if (q) { if (q === CFG.editCode) LS.set("tokyo.editor", q); history.replaceState(null, "", location.pathname + location.hash); }
   await Store.init(); render(); fxLoad();
-  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1215-D"; }
+  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1215-E"; }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 window.addEventListener("DOMContentLoaded", boot);
