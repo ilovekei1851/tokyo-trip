@@ -5,7 +5,7 @@
    ============================================================ */
 const PAY_METHODS = [
   { id: "zhifu", name: "全支付 + PayPay（綁國泰）", rate: 8.5, base: 3.5, kind: "paypay", single: 1000, caps: [{ id: "w", label: "每週加碼", limit: 2000, period: "week" }, { id: "m", label: "每月", limit: 4000, period: "month" }], tip: "⚠️ 單筆需 < NT$1,000。查詢 APP 的「小鈴鐺」看有無額滿；每週一重新計算，大概星期三下午左右額滿。" },
-  { id: "quanying", name: "全盈+PAY + PayPay（綁玉山銀行）", rate: 5.5, base: 0, kind: "paypay", caps: [{ id: "m", label: "每月", limit: 2727, period: "month" }], tip: "⚠️ 刷之前要確認是否還有名額。" },
+  { id: "zhifu2", name: "全支付 + PayPay（綁將來）", rate: 8.5, base: 3.5, kind: "paypay", single: 1000, caps: [{ id: "w", label: "每週加碼", limit: 2000, period: "week" }, { id: "m", label: "每月", limit: 4000, period: "month" }], tip: "⚠️ 單筆需 < NT$1,000。查詢 APP 的「小鈴鐺」看有無額滿；每週一重新計算，大概星期三下午左右額滿。" },
   { id: "paypay", name: "PayPay（台新 Pay + Richart 切換 Pay著刷）", rate: 3.8, base: 3.8, kind: "paypay", caps: [], tip: "💡 記得先切「Pay著刷」再刷。免手續費、無上限（掃碼保底）。" },
   { id: "unicard", name: "玉山 Unicard（Up選方案）", rate: 4.5, base: 0, kind: "any", caps: [{ id: "m", label: "每月", limit: 57000, period: "month" }], tip: "✨ 無腦刷主力，適合一般實體消費或額度滿時接手。" },
   { id: "kuma", name: "玉山熊本熊卡（實體店／指定日本商店）", rate: 8.5, base: 0, kind: "kuma", caps: [{ id: "m", label: "每月", limit: 8333, period: "month" }], tip: "🐻 若商店設於百貨／車站／美食街內，帳單名稱可能無法判別而不列入回饋。（備註：你的待辦寫這張卡只當退稅卡，請自行決定要不要拿來消費）" },
@@ -87,7 +87,7 @@ const Pay = {
   },
   remove(id) {
     const r = this.s.records.find(x => x.id === id); if (!r) return;
-    const m = PAY_METHODS.find(x => x.id === r.mid); m.caps.forEach(c => this.setUsed(m, c, this.used(m, c) - (r.applied[c.id] || 0)));
+    const m = PAY_METHODS.find(x => x.id === r.mid); if (m) m.caps.forEach(c => this.setUsed(m, c, this.used(m, c) - (r.applied[c.id] || 0)));
     this.s.records = this.s.records.filter(x => x.id !== id); this.save(); toast("已刪除並回補額度"); render();
   },
   reset(period, mid) {
@@ -132,7 +132,7 @@ function vPay() {
   <div class="row gap center small"><span class="muted">匯率 1 JPY =</span><input class="in sm" type="number" min="0" step="any" value="${Pay.rate()}" data-act="payRate"><span class="muted">TWD</span><span id="payconv" class="muted"></span></div></section>
   <h3 class="sec2">③ 推薦順序</h3><div id="payres">${resultHTML()}</div>
   <section class="card"><div class="row between"><h3>消費紀錄</h3><span class="muted small">${Pay.s.records.length} 筆</span></div>
-  ${Pay.s.records.map(r => { const m = PAY_METHODS.find(x => x.id === r.mid); return `<div class="rec"><div><b>${esc(r.store)}</b><br><small class="muted">${new Date(r.t).toLocaleString("zh-TW")}・${esc(m.name)}</small></div><div class="right"><b>NT$${fmt(r.amt)}</b>${r.jpy ? `<br><small class="muted">¥${fmt(r.jpy)}</small>` : ""}</div><button class="icobtn" data-act="payDel" data-id="${r.id}" aria-label="刪除">🗑</button></div>`; }).join("") || '<p class="muted">還沒有紀錄</p>'}</section>`;
+  ${Pay.s.records.map(r => { const m = PAY_METHODS.find(x => x.id === r.mid) || { name: "（已移除的支付方式）" }; return `<div class="rec"><div><b>${esc(r.store)}</b><br><small class="muted">${new Date(r.t).toLocaleString("zh-TW")}・${esc(m.name)}</small></div><div class="right"><b>NT$${fmt(r.amt)}</b>${r.jpy ? `<br><small class="muted">¥${fmt(r.jpy)}</small>` : ""}</div><button class="icobtn" data-act="payDel" data-id="${r.id}" aria-label="刪除">🗑</button></div>`; }).join("") || '<p class="muted">還沒有紀錄</p>'}</section>`;
 }
 function payConvText() { return Pay.q.cur === "JPY" && +Pay.q.amt ? `＝ NT$${fmt(Pay.twd())}` : ""; }
 window.AX = Object.assign(window.AX || {}, {
