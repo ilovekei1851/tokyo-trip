@@ -451,7 +451,7 @@ function vTodo() {
   <div class="pills"><button class="pill ${todoTab === "todo" ? "on" : ""}" data-act="todoTab" data-v="todo">出發前待辦</button><button class="pill ${todoTab === "pack" ? "on" : ""}" data-act="todoTab" data-v="pack">行李清單</button></div>
   <section class="card"><div class="row between"><b>${done} / ${list.length} 完成</b><span class="muted small">${ed ? "即時同步給你和姊姊" : "唯讀模式"}</span></div><div class="bar"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div></section>
   <section class="card">${body}</section>
-  ${ed ? `<form class="card row gap" data-act="addTodo">${todoTab === "pack" ? `<input class="in sm" name="cat" placeholder="分類" value="其他" style="max-width:110px">` : ""}<input class="in grow" name="text" placeholder="新增項目…" required><button class="btn">新增</button></form>` : ""}`;
+  ${ed ? `<form class="card row gap" data-act="addTodo">${todoTab === "pack" ? `<select class="in sm" name="cat" aria-label="分類" style="max-width:140px">${[...new Set([...pack.map(p => p.cat), "其他"])].map(c => `<option value="${esc(c)}" ${c === "其他" ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">＋ 新增分類…</option></select>` : ""}<input class="in grow" name="text" placeholder="新增項目…" required><button class="btn">新增</button></form>` : ""}`;
 }
 
 /* ---------- 天氣（Open-Meteo 即時預報，不編造） ---------- */
@@ -656,7 +656,7 @@ document.addEventListener("focusout", e => { if (e.target.id === "daynote") { if
 document.addEventListener("submit", e => {
   const f = e.target; if (f.dataset.act === "addTodo") { e.preventDefault(); if (!editGate()) return; const fd = new FormData(f), text = (fd.get("text") || "").trim(); if (!text) return;
     if (todoTab === "todo") { const l = todosList(); Store.set("todos", "t" + uid(), { text, done: false, o: (l.length ? Math.max(...l.map(x => x.o || 0)) : 0) + 1 }); }
-    else { const l = packingList(); Store.set("packing", "p" + uid(), { cat: (fd.get("cat") || "其他").trim() || "其他", text, done: false, o: (l.length ? Math.max(...l.map(x => x.o || 0)) : 0) + 1 }); } }
+    else { let cat = (fd.get("cat") || "其他").trim() || "其他"; if (cat === "__new") { cat = (prompt("新分類名稱") || "").trim(); if (!cat) return; } const l = packingList(); Store.set("packing", "p" + uid(), { cat: cat, text, done: false, o: (l.length ? Math.max(...l.map(x => x.o || 0)) : 0) + 1 }); } }
   else if (window.AX && window.AX[f.dataset.act + "Submit"]) { e.preventDefault(); window.AX[f.dataset.act + "Submit"](f, e); }
 });
 $("#modal") && $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
@@ -702,7 +702,7 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("edit");
   if (q) { if (q === CFG.editCode) LS.set("tokyo.editor", q); history.replaceState(null, "", location.pathname + location.hash); }
   await Store.init(); render(); fxLoad();
-  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1215-A"; }
+  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1215-B"; }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 window.addEventListener("DOMContentLoaded", boot);
