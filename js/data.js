@@ -186,7 +186,15 @@ const RESTAURANTS = [
   { id: "liebe", n: "果実園リーベル 渋谷店", area: "澀谷", days: [4], dish: "水果聖代", hours: "11:00–21:00（L.O.20:00）", closed: "待確認", price: "待確認", res: "待確認", acc: "Hikarie 6F", q: "果実園リーベル 渋谷", note: "聖誕期間待確認" },
   { id: "afuri-harajuku", n: "AFURI 原宿", area: "原宿", days: [4], dish: "柚子鹽拉麵", hours: "待確認", closed: "待確認", price: "待確認", res: "現場排隊", acc: "原宿站步行（時間待確認）", q: "AFURI 原宿", note: "原宿午餐備案（12/23）" },
   { id: "iruka", n: "入鹿TOKYO 六本木", area: "六本木", days: [4], dish: "ポルチーニ醤油らぁ麺（約 ¥1,300）", hours: "11:00–21:00（L.O.20:50）", closed: "週一", price: "約 ¥1,300", res: "不接受訂位", acc: "港區六本木4-12-12", q: "入鹿TOKYO 六本木", note: "現場排隊" },
-  { id: "ushigoro", n: "Ushigoro 表參道店", area: "表參道", days: [5], dish: "套餐、牛舌", hours: "平日晚餐 17:00–23:30（L.O.22:30）；午餐時段待確認", closed: "待確認", price: "待確認", res: "需訂位 12/24 13:30（別訂到銀座店）", acc: "神宮前5-50-3 2F", q: "Ushigoro 表参道", note: "待辦：盡快訂位" }
+  { id: "ushigoro", n: "Ushigoro 表參道店", area: "表參道", days: [5], dish: "套餐、牛舌", hours: "平日晚餐 17:00–23:30（L.O.22:30）；午餐時段待確認", closed: "待確認", price: "待確認", res: "需訂位 12/24 13:30（別訂到銀座店）", acc: "神宮前5-50-3 2F", q: "Ushigoro 表参道", note: "待辦：盡快訂位" },
+  { id: "g-francais", n: "FRANÇAIS 表參道本店", area: "表參道", days: [5], dish: "千層派（伴手禮）", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "表參道（購物清單標示本店，確切地址待確認）", q: "FRANÇAIS 表参道 ミルフィーユ", note: "【購物清單】伴手禮甜點。12/24 逛表參道時順路。" },
+  { id: "g-ginza-honey", n: "銀座限定蜂蜜蛋糕", area: "銀座", days: [1], dish: "蜂蜜蛋糕（伴手禮）", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "銀座（店名與位置待確認）", q: "銀座 蜂蜜蛋糕 銀座限定", note: "【購物清單】只有銀座買得到。12/20 逛銀座時順路，店名查到再補。" },
+  { id: "g-jiichiro", n: "治一郎", area: "新宿", days: [2], dish: "布丁（伴手禮）", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "新宿車站一帶（購物清單標示，確切位置待確認）", q: "治一郎 新宿", note: "【購物清單】伴手禮甜點。12/21 逛新宿時順路。" },
+  { id: "g-asagiri", n: "朝霧牛乳", area: "新宿", days: [2], dish: "牛乳飲品／甜點（伴手禮）", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "新宿車站一帶（購物清單標示，確切位置待確認）", q: "朝霧牛乳 新宿", note: "【購物清單】伴手禮甜點。12/21 逛新宿時順路。" },
+  { id: "g-edw", n: "EDW yellow 澀谷", area: "澀谷", days: [], dish: "蛋包飯", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "澀谷（確切位置待確認）", q: "EDW yellow 渋谷", note: "【購物清單】餐廳。目前行程沒排澀谷，有去再看。" },
+  { id: "g-motomura", n: "牛かつもと村 池袋", area: "池袋", days: [], dish: "炸牛排", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "池袋（確切位置待確認）", q: "牛かつもと村 池袋", note: "【購物清單】餐廳。目前行程沒排池袋，有去再看。" },
+  { id: "g-pudding-depot", n: "布丁 DEPOT", area: "東京車站", days: [1], dish: "布丁（餐廳／甜點）", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "東京車站內（確切位置待確認）；丸之內聖誕市集在同一區", q: "布丁 DEPOT 東京駅", note: "【購物清單】只收實體信用卡。12/20 晚上去丸之內時可順路，是否排進去請你決定。" },
+  { id: "g-narita-gifts", n: "成田機場・東京車站伴手禮（5 款）", area: "成田機場", days: [6], dish: "東京 Campanella 巧克力夾心餅、PISTA & TOKYO 開心果夾心餅、TOKYO RUSK 東京車站限定款、BRULEE MERIZE 焦糖布蕾千層酥、Sugar Butter Tree 炭火巧克力夾心", hours: "待確認", closed: "待確認", price: "待確認", res: "待確認", acc: "成田 T1 出境大廳免稅店；東京車站也有（購物清單標示『東京車站／機場免稅店』，各品牌是否都有待確認）", q: "成田国際空港 第1ターミナル お土産", note: "【購物清單】12/25 離境前買。TOKYO RUSK 的東京車站限定款只有東京車站買得到。機場買東西要不要再刷退稅，見注意事項。" }
 ];
 const FOOD_TODO = "尚待補查：12/20 銀座／丸之內晚餐、12/22 上野更多備案、12/25 谷中銀座午餐、人形町午餐備案（上一輪查詢遇到額度限制，尚未完成），之後可請 Claude 補。";
 
