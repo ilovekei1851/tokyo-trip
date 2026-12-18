@@ -506,7 +506,9 @@ function vCheck() {
   <h4 class="cat">四大退稅平台</h4>${TAXFREE.platforms.map(p => `<p><b>${p[0]}</b>：${esc(p[1])}</p>`).join("")}<p class="flagbox">${esc(TAXFREE.warn)}</p></section>
   <h2 class="sec">從日本帶猛健樂回台灣</h2>
   <section class="card"><p>${esc(MOUNJARO.intro)}</p>${MOUNJARO.groups.map(g => `<h4 class="cat">${esc(g[0])}</h4><ul class="bul">${g[1].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}<p class="flagbox">${esc(MOUNJARO.warn)}</p></section>
-  <h2 class="sec">日本旅行實用 App</h2><section class="card">${APPS.map(a => `<p><b>${esc(a[0])}</b>　<span class="muted">${esc(a[1])}</span></p>`).join("")}</section>`;
+  <h2 class="sec">日本旅行實用 App</h2><section class="card">${APPS.map(a => `<p><b>${esc(a[0])}</b>　<span class="muted">${esc(a[1])}</span></p>`).join("")}</section>
+  <h2 class="sec">日本網路SIM卡指南</h2>
+  <section class="card"><p>${esc(SIMGUIDE.intro)}</p><ol class="bul">${SIMGUIDE.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p><b>${esc(SIMGUIDE.result)}</b></p><p class="flagbox">${esc(SIMGUIDE.warn)}</p></section>`;
 }
 
 
@@ -704,7 +706,7 @@ async function boot() {
   const q = new URLSearchParams(location.search).get("edit");
   if (q) { if (q === CFG.editCode) LS.set("tokyo.editor", q); history.replaceState(null, "", location.pathname + location.hash); }
   await Store.init(); render(); fxLoad();
-  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1218-A"; }
+  { const ft = $(".foot"); if (ft && !/版本/.test(ft.textContent)) ft.textContent += "・版本 1218-B"; }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 window.addEventListener("DOMContentLoaded", boot);
