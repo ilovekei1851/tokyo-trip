@@ -31,16 +31,16 @@ const SHOP_SEED = [
 
   ["服飾配件與其他", "品牌專賣店／戶外用品店", "Salomon", ["包包"]],
   ["服飾配件與其他", "品牌專賣店／戶外用品店", "Montbell", ["包包"]],
-  ["服飾配件與其他", "超市／賣場", "其他", ["大谷翔平優格"]],
+  ["超市", "超市／賣場", "其他", ["大谷翔平優格"]],
 
-  ["便利商店／超市／藥妝", "Lawson", "熟食", ["からあげクン 炸雞君（原味）", "からあげクン 炸雞君（辣味）", "からあげクン 炸雞君（明太子）"]],
-  ["便利商店／超市／藥妝", "Lawson", "飲品", ["明治おいしいミルク紅茶"]],
-  ["便利商店／超市／藥妝", "Lawson", "甜點零食", ["Luna 香草優格", "もちぷよ（麻糬泡芙）", "食感ロール（蛋糕捲）", "NATURAL LAWSON 沖繩黑糖地瓜片"]],
-  ["便利商店／超市／藥妝", "Lawson", "聯名限定", ["Coleman x Lawson 雨衣"], ["Lawson 限定"]],
-  ["便利商店／超市／藥妝", "全家 FamilyMart", "冰品", ["爽冰淇淋（生巧克力口味）"]],
-  ["便利商店／超市／藥妝", "各家便利商店通用", "飲品／冰品", ["午後の紅茶 蜂蜜紅茶", "Coolish 冰沙", "キレートレモン（C1000 檸檬飲）"]],
-  ["便利商店／超市／藥妝", "便利商店／超市", "冷藏飲品甜點", ["OHAYO 牛乳布丁", "Yakult Y1000"]],
-  ["便利商店／超市／藥妝", "便利商店／藥妝店", "保健品", ["Chocola BB Hyper"]],
+  ["便利商店", "Lawson", "熟食", ["からあげクン 炸雞君（原味）", "からあげクン 炸雞君（辣味）", "からあげクン 炸雞君（明太子）"]],
+  ["便利商店", "Lawson", "飲品", ["明治おいしいミルク紅茶"]],
+  ["便利商店", "Lawson", "甜點零食", ["Luna 香草優格", "もちぷよ（麻糬泡芙）", "食感ロール（蛋糕捲）", "NATURAL LAWSON 沖繩黑糖地瓜片"]],
+  ["便利商店", "Lawson", "聯名限定", ["Coleman x Lawson 雨衣"], ["Lawson 限定"]],
+  ["便利商店", "全家 FamilyMart", "冰品", ["爽冰淇淋（生巧克力口味）"]],
+  ["便利商店", "各家便利商店通用", "飲品／冰品", ["午後の紅茶 蜂蜜紅茶", "Coolish 冰沙", "キレートレモン（C1000 檸檬飲）"]],
+  ["便利商店", "便利商店／超市", "冷藏飲品甜點", ["OHAYO 牛乳布丁", "Yakult Y1000"]],
+  ["藥妝", "便利商店／藥妝店", "保健品", ["Chocola BB Hyper"]],
 
   ["專門店（伴手禮與餐廳）", "表參道", "FRANÇAIS 表參道本店", ["千層派"], ["伴手禮甜點"]],
   ["專門店（伴手禮與餐廳）", "銀座", "銀座限定蜂蜜蛋糕", ["蜂蜜蛋糕"], ["伴手禮甜點", "只有銀座買得到"]],
@@ -66,9 +66,22 @@ function buildSeed() {
   });
   return { v: 1, hideDone: false, cats };
 }
+// 舊版把「便利商店／超市／藥妝」放在同一個大分類：拆成三個，保留勾選與圖片
+function splitConvenience(d) {
+  const old = d.cats.findIndex(c => c.name === "便利商店／超市／藥妝");
+  if (old < 0) return false;
+  const mk = n => ({ id: uid(), name: n, stores: [] });
+  const conv = mk("便利商店"), sup = mk("超市"), drug = mk("藥妝");
+  d.cats[old].stores.forEach(st => (st.name === "便利商店／藥妝店" ? drug : conv).stores.push(st));
+  const other = d.cats.find(c => c.name === "服飾配件與其他");
+  if (other) { const keep = []; other.stores.forEach(st => (st.name === "超市／賣場" ? sup : { stores: keep }).stores.push(st)); other.stores = keep; }
+  d.cats.splice(old, 1, conv, sup, drug);
+  return true;
+}
 const Shop = {
   d: LS.get("tokyo.shop.v1", null) || buildSeed(),
   tab: "all", q: "",
+  migrate() { if (splitConvenience(this.d)) this.save(); },
   save() { if (!LS.set("tokyo.shop.v1", this.d)) toast("儲存空間已滿，圖片可能過大，請刪掉一些圖片"); },
   all() { const o = []; this.d.cats.forEach(c => c.stores.forEach(s => s.items.forEach(i => o.push({ c, s, i })))); return o; },
   find(id) { return this.all().find(x => x.i.id === id); }
@@ -86,6 +99,7 @@ function itemHTML(i) {
     <button class="icobtn" data-act="shopEdit" data-id="${i.id}" aria-label="編輯">✎</button></div>`;
 }
 function vShop() {
+  Shop.migrate();
   const D = Shop.d, all = Shop.all(), done = all.filter(x => x.i.done).length, k = Shop.q.trim().toLowerCase();
   const match = x => !k || [x.i.brand, x.i.name, x.i.spec, x.i.note, x.s.name, x.c.name, ...(x.i.tags || [])].join(" ").toLowerCase().includes(k);
   const cats = D.cats.filter(c => Shop.tab === "all" || c.id === Shop.tab);
